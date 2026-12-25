@@ -45,6 +45,9 @@ class Settings:
 
     app_name: str = "travel_concierge"
     gemini_model: str = "gemini-2.5-flash"
+    fast_model: str = "gemini-2.5-flash-lite"
+    balanced_model: str = "gemini-2.5-flash"
+    reasoning_model: str = "gemini-2.5-pro"
     session_backend: str = "sqlite"
     session_db_path: str = "./data/runtime/sessions.db"
     memory_backend: str = "sqlite"
@@ -66,9 +69,15 @@ class Settings:
     @classmethod
     def from_env(cls) -> Settings:
         """Load configuration from environment variables with safe defaults."""
+        balanced = os.getenv("GEMINI_BALANCED_MODEL") or os.getenv(
+            "GEMINI_MODEL", "gemini-2.5-flash"
+        )
         return cls(
             app_name=os.getenv("ADK_APP_NAME", "travel_concierge"),
-            gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            gemini_model=balanced,
+            fast_model=os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash-lite"),
+            balanced_model=balanced,
+            reasoning_model=os.getenv("GEMINI_REASONING_MODEL", "gemini-2.5-pro"),
             session_backend=os.getenv("SESSION_BACKEND", "sqlite").lower(),
             session_db_path=os.getenv("SESSION_DB_PATH", "./data/runtime/sessions.db"),
             memory_backend=os.getenv("MEMORY_BACKEND", "sqlite").lower(),

@@ -19,6 +19,7 @@ from google.adk.sessions.sqlite_session_service import SqliteSessionService
 from google.genai import types
 
 from travel_concierge.config import Settings
+from travel_concierge.observability.pii import redact_pii_payload, redact_pii_text
 
 _TOKEN_RE = re.compile(r"[a-z0-9_]+")
 
@@ -78,9 +79,10 @@ class SqliteMemoryService(BaseMemoryService):
         metadata: dict[str, object],
         timestamp: str,
     ) -> None:
-        cleaned = " ".join(text.split()).strip()
+        cleaned = redact_pii_text(" ".join(text.split()).strip())
         if not cleaned:
             return
+        safe_metadata = redact_pii_payload(metadata)
         fingerprint = hashlib.sha256(
             f"{app_name}|{user_id}|{author}|{cleaned}".encode()
         ).hexdigest()[:24]
@@ -99,7 +101,7 @@ class SqliteMemoryService(BaseMemoryService):
                     session_id,
                     author,
                     cleaned,
-                    json.dumps(metadata, sort_keys=True),
+                    json.dumps(safe_metadata, sort_keys=True),
                     timestamp,
                 ),
             )

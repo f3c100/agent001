@@ -5,6 +5,7 @@ from __future__ import annotations
 from google.adk.agents import LlmAgent, LoopAgent
 from google.adk.models.base_llm import BaseLlm
 
+from travel_concierge.routing import AgentRole, ModelRouter
 from travel_concierge.tools.budget_tools import (
     calculate_trip_budget,
     validate_and_finalize_budget,
@@ -14,7 +15,7 @@ from travel_concierge.tools.budget_tools import (
 def build_itinerary_planner_agent(model: str | BaseLlm) -> LlmAgent:
     """Create the maker agent that drafts or revises a day-by-day travel itinerary."""
     return LlmAgent(
-        name="itinerary_planner_agent",
+        name=AgentRole.ITINERARY_PLANNER.value,
         model=model,
         description="Synthesizes and revises structured day-by-day travel itineraries.",
         instruction=(
@@ -40,7 +41,7 @@ def build_itinerary_planner_agent(model: str | BaseLlm) -> LlmAgent:
 def build_budget_auditor_agent(model: str | BaseLlm) -> LlmAgent:
     """Create the checker agent that enforces deterministic math and exits the loop when valid."""
     return LlmAgent(
-        name="budget_auditor_agent",
+        name=AgentRole.BUDGET_AUDITOR.value,
         model=model,
         description=(
             "Audits itinerary cost via deterministic budget calculation and either approves "
@@ -65,19 +66,25 @@ def build_budget_auditor_agent(model: str | BaseLlm) -> LlmAgent:
 
 
 def build_budget_refinement_loop(
-    model: str | BaseLlm,
+    model: str | BaseLlm | None = None,
+    router: ModelRouter | None = None,
     max_iterations: int = 3,
 ) -> LoopAgent:
     """Compose planner + auditor inside a bounded LoopAgent (maker-checker pattern)."""
+    planner_model = router.resolve(AgentRole.ITINERARY_PLANNER) if router else model
+    auditor_model = router.resolve(AgentRole.BUDGET_AUDITOR) if router else model
+    if planner_model is None or auditor_model is None:
+        raise ValueError("Provide either a ModelRouter or an explicit model.")
+
     return LoopAgent(
         name="budget_refinement_loop",
         description=(
             "Iteratively drafts an itinerary and verifies exact budget compliance until "
-            "approved or max_iterations is reached."
+            "approved or max_iterations is reached using reasoning-tier models."
         ),
         sub_agents=[
-            build_itinerary_planner_agent(model=model),
-            build_budget_auditor_agent(model=model),
+            build_itinerary_planner_agent(model=planner_model),
+            build_budget_auditor_agent(model=auditor_model),
         ],
         max_iterations=max_iterations,
     )

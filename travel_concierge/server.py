@@ -18,6 +18,7 @@ from travel_concierge.memory.sqlite_memory_service import (
 )
 from travel_concierge.mock_llm import DeterministicTravelMockLlm
 from travel_concierge.observability.plugin import ObservabilityPlugin
+from travel_concierge.routing import ModelRouter
 from travel_concierge.schemas import ChatRequest, ChatResponse
 
 
@@ -36,6 +37,7 @@ def create_http_app(
 
     obs_plugin = ObservabilityPlugin()
     model = DeterministicTravelMockLlm() if offline else None
+    router = ModelRouter(settings=cfg, model_override=model)
     adk_app = build_app(model=model, settings=cfg, observability_plugin=obs_plugin)
     session_service = create_session_service(cfg)
     memory_service = create_memory_service(cfg)
@@ -65,6 +67,7 @@ def create_http_app(
             "status": "ready",
             "session_backend": cfg.session_backend,
             "memory_backend": cfg.memory_backend,
+            "model_routing": router.describe_routing_table(),
         }
 
     @api.get("/metrics")

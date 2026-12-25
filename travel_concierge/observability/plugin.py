@@ -1,4 +1,4 @@
-"""ADK BasePlugin providing OpenTelemetry spans, JSON logs, and runtime metrics."""
+"""ADK BasePlugin providing pre-action logs, PII redaction, OpenTelemetry spans, and metrics."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from typing import Any
 
 from google.adk.agents.base_agent import BaseAgent
 from google.adk.agents.callback_context import CallbackContext
+from google.adk.agents.invocation_context import InvocationContext
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.adk.plugins.base_plugin import BasePlugin
@@ -18,6 +19,11 @@ from google.genai import types
 from opentelemetry import trace
 from opentelemetry.trace import Span, Status, StatusCode
 
+from travel_concierge.observability.pii import (
+    contains_pii,
+    redact_pii_payload,
+    redact_pii_text,
+)
 from travel_concierge.observability.telemetry import get_tracer
 
 logger = logging.getLogger("travel_concierge.observability")
@@ -25,13 +31,14 @@ logger = logging.getLogger("travel_concierge.observability")
 
 @dataclass
 class MetricsSnapshot:
-    """Thread-safe snapshot of runtime agent, LLM, and tool metrics."""
+    """Snapshot of runtime agent, LLM, tool, latency, token, and PII-redaction metrics."""
 
     agent_runs: int = 0
     model_calls: int = 0
     model_errors: int = 0
     tool_calls: int = 0
     tool_errors: int = 0
+    pii_redactions: int = 0
     prompt_tokens: int = 0
     output_tokens: int = 0
     total_tool_latency_ms: float = 0.0
@@ -55,6 +62,7 @@ class MetricsSnapshot:
             "model_errors": self.model_errors,
             "tool_calls": self.tool_calls,
             "tool_errors": self.tool_errors,
+            "pii_redactions": self.pii_redactions,
             "prompt_tokens": self.prompt_tokens,
             "output_tokens": self.output_tokens,
             "avg_tool_latency_ms": avg_tool_ms,
@@ -64,7 +72,7 @@ class MetricsSnapshot:
 
 
 class ObservabilityPlugin(BasePlugin):
-    """Captures OpenTelemetry spans, structured JSON logs, latency, and token metrics."""
+    """Captures pre/post-action structured JSON logs, PII redaction, OTel spans, and metrics."""
 
     def __init__(
         self,
@@ -99,6 +107,49 @@ class ObservabilityPlugin(BasePlugin):
             return None
         return format(ctx.trace_id, "032x")
 
+    def _scrub_text(self, text: str, max_len: int = 240) -> str:
+        snippet = text[:max_len]
+        if contains_pii(snippet):
+            self._metrics.pii_redactions += 1
+        return redact_pii_text(snippet)
+
+    def _scrub_payload(self, payload: dict[str, Any]) -> dict[str, Any]:
+        scrubbed = redact_pii_payload(payload)
+        if scrubbed != payload:
+            self._metrics.pii_redactions += 1
+        return scrubbed
+
+    @staticmethod
+    def _extract_prompt_preview(llm_request: LlmRequest) -> str:
+        for content in reversed(llm_request.contents or []):
+            texts = [p.text for p in (content.parts or []) if getattr(p, "text", None)]
+            if texts:
+                return " ".join(texts).strip()
+        return ""
+
+    async def on_user_message_callback(
+        self,
+        *,
+        invocation_context: InvocationContext,
+        user_message: types.Content,
+    ) -> types.Content | None:
+        raw_text = " ".join(
+            p.text for p in (user_message.parts or []) if getattr(p, "text", None)
+        ).strip()
+        logger.info(
+            "User message received before agent execution",
+            extra={
+                "structured": {
+                    "event_type": "user.message",
+                    "intended_action": "handle_user_request",
+                    "session_id": invocation_context.session.id,
+                    "invocation_id": invocation_context.invocation_id,
+                    "message_preview": self._scrub_text(raw_text),
+                }
+            },
+        )
+        return None
+
     async def before_agent_callback(
         self, *, agent: BaseAgent, callback_context: CallbackContext
     ) -> types.Content | None:
@@ -109,16 +160,17 @@ class ObservabilityPlugin(BasePlugin):
                 "adk.agent.name": agent.name,
                 "adk.invocation_id": callback_context.invocation_id,
                 "adk.session_id": callback_context.session.id,
-                "adk.user_id": callback_context.session.user_id,
+                "adk.user_id": self._scrub_text(callback_context.session.user_id, max_len=128),
             },
         )
         self._agent_spans[key] = (span, time.perf_counter())
         self._metrics.agent_runs += 1
         logger.info(
-            "Agent execution started",
+            "Intended agent execution before run",
             extra={
                 "structured": {
                     "event_type": "agent.start",
+                    "intended_action": f"run_agent:{agent.name}",
                     "agent_name": agent.name,
                     "session_id": callback_context.session.id,
                     "invocation_id": callback_context.invocation_id,
@@ -162,16 +214,39 @@ class ObservabilityPlugin(BasePlugin):
     ) -> LlmResponse | None:
         key = f"{callback_context.invocation_id}:{callback_context.agent_name}"
         content_turns = len(llm_request.contents or [])
+        model_name = str(llm_request.model or "default")
+        declared_tools = sorted(llm_request.tools_dict.keys())
+        prompt_preview = self._scrub_text(self._extract_prompt_preview(llm_request))
+
         span = self.tracer.start_span(
             f"llm.{callback_context.agent_name}",
             attributes={
                 "adk.agent.name": callback_context.agent_name,
-                "gen_ai.request.model": str(llm_request.model or "default"),
+                "gen_ai.request.model": model_name,
                 "adk.context.turns": content_turns,
+                "adk.tools.available_count": len(declared_tools),
             },
         )
         self._model_spans[key] = (span, time.perf_counter())
         self._metrics.model_calls += 1
+
+        logger.info(
+            "Intended model call before execution",
+            extra={
+                "structured": {
+                    "event_type": "llm.before_call",
+                    "intended_action": f"invoke_model:{model_name}",
+                    "agent_name": callback_context.agent_name,
+                    "model": model_name,
+                    "session_id": callback_context.session.id,
+                    "invocation_id": callback_context.invocation_id,
+                    "context_turns": content_turns,
+                    "declared_tools": declared_tools,
+                    "prompt_preview": prompt_preview,
+                    "trace_id": self._trace_id_hex(span),
+                }
+            },
+        )
         return None
 
     async def after_model_callback(
@@ -224,11 +299,11 @@ class ObservabilityPlugin(BasePlugin):
         del llm_request
         key = f"{callback_context.invocation_id}:{callback_context.agent_name}"
         self._metrics.model_errors += 1
+        safe_error = self._scrub_text(str(error), max_len=400)
         entry = self._model_spans.pop(key, None)
         if entry is not None:
             span, _ = entry
-            span.record_exception(error)
-            span.set_status(Status(StatusCode.ERROR, str(error)))
+            span.set_status(Status(StatusCode.ERROR, safe_error))
             span.end()
         logger.error(
             "Model call failed",
@@ -236,7 +311,7 @@ class ObservabilityPlugin(BasePlugin):
                 "structured": {
                     "event_type": "llm.error",
                     "agent_name": callback_context.agent_name,
-                    "error": str(error),
+                    "error": safe_error,
                 }
             },
         )
@@ -250,6 +325,7 @@ class ObservabilityPlugin(BasePlugin):
         tool_context: ToolContext,
     ) -> dict[str, Any] | None:
         key = f"{tool_context.invocation_id}:{tool.name}:{tool_context.function_call_id}"
+        redacted_args = self._scrub_payload(tool_args)
         span = self.tracer.start_span(
             f"tool.{tool.name}",
             attributes={
@@ -262,6 +338,22 @@ class ObservabilityPlugin(BasePlugin):
         self._metrics.tool_calls += 1
         self._metrics.tool_call_counts[tool.name] = (
             self._metrics.tool_call_counts.get(tool.name, 0) + 1
+        )
+
+        logger.info(
+            "Intended tool call before execution",
+            extra={
+                "structured": {
+                    "event_type": "tool.before_call",
+                    "intended_action": f"execute_tool:{tool.name}",
+                    "tool_name": tool.name,
+                    "agent_name": tool_context.agent_name,
+                    "session_id": tool_context.session.id,
+                    "invocation_id": tool_context.invocation_id,
+                    "tool_args": redacted_args,
+                    "trace_id": self._trace_id_hex(span),
+                }
+            },
         )
         return None
 
@@ -321,11 +413,11 @@ class ObservabilityPlugin(BasePlugin):
         del tool_args
         key = f"{tool_context.invocation_id}:{tool.name}:{tool_context.function_call_id}"
         self._metrics.tool_errors += 1
+        safe_error = self._scrub_text(str(error), max_len=400)
         entry = self._tool_spans.pop(key, None)
         if entry is not None:
             span, _ = entry
-            span.record_exception(error)
-            span.set_status(Status(StatusCode.ERROR, str(error)))
+            span.set_status(Status(StatusCode.ERROR, safe_error))
             span.end()
         logger.error(
             "Tool execution raised exception",
@@ -334,7 +426,7 @@ class ObservabilityPlugin(BasePlugin):
                     "event_type": "tool.error",
                     "tool_name": tool.name,
                     "agent_name": tool_context.agent_name,
-                    "error": str(error),
+                    "error": safe_error,
                 }
             },
         )

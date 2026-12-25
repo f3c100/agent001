@@ -20,6 +20,7 @@ from travel_concierge.config import Settings, get_settings
 from travel_concierge.observability.logging_config import configure_logging
 from travel_concierge.observability.plugin import ObservabilityPlugin
 from travel_concierge.observability.telemetry import configure_telemetry
+from travel_concierge.routing import AgentRole, ModelRouter
 from travel_concierge.sub_agents.pipeline import build_trip_planning_pipeline
 from travel_concierge.tools.booking_tools import reserve_synthetic_trip_tool
 from travel_concierge.tools.catalog_tools import (
@@ -53,10 +54,11 @@ def build_root_agent(
     model: str | BaseLlm | None = None,
     settings: Settings | None = None,
     enable_mcp: bool | None = None,
+    router: ModelRouter | None = None,
 ) -> LlmAgent:
-    """Construct the root Smart Travel & Budget Concierge Coordinator agent."""
+    """Construct the root Smart Travel & Budget Concierge Coordinator with model routing."""
     cfg = settings or get_settings()
-    active_model: str | BaseLlm = model if model is not None else cfg.gemini_model
+    active_router = router or ModelRouter(settings=cfg, model_override=model)
     use_mcp = cfg.enable_mcp_tools if enable_mcp is None else enable_mcp
 
     extra_research_tools: list[Any] = []
@@ -64,7 +66,7 @@ def build_root_agent(
         extra_research_tools.append(build_travel_mcp_toolset())
 
     planning_pipeline = build_trip_planning_pipeline(
-        model=active_model,
+        router=active_router,
         max_refinement_iterations=cfg.max_refinement_iterations,
         extra_research_tools=extra_research_tools,
     )
@@ -80,8 +82,8 @@ def build_root_agent(
     ]
 
     return LlmAgent(
-        name="travel_concierge_coordinator",
-        model=active_model,
+        name=AgentRole.COORDINATOR.value,
+        model=active_router.resolve(AgentRole.COORDINATOR),
         description=(
             "Smart Travel & Budget Concierge that plans budget-verified trips, remembers "
             "traveler preferences across sessions, and protects high-value bookings with HITL."

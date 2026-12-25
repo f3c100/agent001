@@ -8,21 +8,24 @@ from datetime import UTC, datetime
 from typing import Any
 
 
+from travel_concierge.observability.pii import redact_pii_payload, redact_pii_text
+
+
 class JsonLogFormatter(logging.Formatter):
-    """Formats log records as single-line JSON compatible with Google Cloud Logging."""
+    """Formats log records as PII-redacted single-line JSON for Cloud Logging."""
 
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {
             "timestamp": datetime.now(UTC).isoformat(),
             "severity": record.levelname,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": redact_pii_text(record.getMessage()),
         }
         structured = getattr(record, "structured", None)
         if isinstance(structured, dict):
-            payload.update(structured)
+            payload.update(redact_pii_payload(structured))
         if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
+            payload["exception"] = redact_pii_text(self.formatException(record.exc_info))
         return json.dumps(payload, default=str)
 
 

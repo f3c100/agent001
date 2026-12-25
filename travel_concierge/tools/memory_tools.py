@@ -6,6 +6,7 @@ from typing import Any
 
 from google.adk.tools.tool_context import ToolContext
 
+from travel_concierge.observability.pii import redact_pii_text
 from travel_concierge.schemas import ToolResult
 
 ALLOWED_PREFERENCE_KEYS = {
@@ -37,7 +38,7 @@ def save_traveler_preference(
         Structured envelope with updated preference profile.
     """
     key = preference_key.strip().lower()
-    value = preference_value.strip()
+    value = redact_pii_text(preference_value.strip())
 
     if key not in ALLOWED_PREFERENCE_KEYS:
         return ToolResult(
