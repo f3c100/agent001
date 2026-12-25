@@ -7,7 +7,6 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
-
 from travel_concierge.observability.pii import redact_pii_payload, redact_pii_text
 
 
