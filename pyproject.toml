@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-travel-budget-concierge"
+version = "1.0.0"
+description = "Production-oriented multi-agent Smart Travel & Budget Concierge built with Google ADK, OpenTelemetry, MCP, and CI/CD."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "f3c100" }]
+dependencies = [
+    "google-adk>=2.17.0,<3.0.0",
+    "pydantic>=2.10.0,<3.0.0",
+    "python-dotenv>=1.0.0,<2.0.0",
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn>=0.34.0,<1.0.0",
+    "opentelemetry-api>=1.39.0,<2.0.0",
+    "opentelemetry-sdk>=1.39.0,<2.0.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.39.0,<2.0.0",
+    "mcp>=2.0.0,<3.0.0",
+    "aiosqlite>=0.21.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.11.0",
+    "httpx>=0.28.0",
+]
+
+[project.scripts]
+travel-concierge = "travel_concierge.cli:main"
+travel-concierge-mcp = "travel_concierge.mcp_server.travel_mcp_server:main"
+travel-concierge-eval = "eval.run_eval:main"
+
+[tool.setuptools.packages.find]
+include = ["travel_concierge*", "eval*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "live: tests that require a real GOOGLE_API_KEY and network access",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]

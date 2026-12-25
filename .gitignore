@@ -1,0 +1,41 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Secrets & local environment files (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+
+# Local SQLite session/memory databases & generated runtime artifacts
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/runtime/
+artifacts/
+logs/
+
+# Test, lint, and coverage caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ADK local caches
+.adk/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp

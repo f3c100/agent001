@@ -1,0 +1,264 @@
+{
+  "eval_set_id": "smart_travel_concierge_v1",
+  "name": "Smart Travel & Budget Concierge Golden Eval Set",
+  "description": "End-to-end evaluation cases covering parallel discovery, bounded budget refinement loops, cross-session preference memory, FX conversion, and graceful error handling.",
+  "eval_cases": [
+    {
+      "eval_id": "kyoto_budget_refinement_loop",
+      "conversation": [
+        {
+          "invocation_id": "inv_kyoto_01",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plan a 4-night Kyoto trip for 2 from SFO under $3,200."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "APPROVED BUDGET LEDGER for Kyoto within $3200.00 limit."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "transfer_to_agent",
+                "args": {
+                  "agent_name": "trip_planning_pipeline"
+                }
+              },
+              {
+                "name": "search_flights",
+                "args": {
+                  "destination": "kyoto",
+                  "origin": "SFO"
+                }
+              },
+              {
+                "name": "search_hotels",
+                "args": {
+                  "destination": "kyoto"
+                }
+              },
+              {
+                "name": "search_activities",
+                "args": {
+                  "destination": "kyoto"
+                }
+              },
+              {
+                "name": "calculate_trip_budget",
+                "args": {
+                  "destination": "kyoto",
+                  "nights": 4,
+                  "travelers": 2
+                }
+              },
+              {
+                "name": "validate_and_finalize_budget",
+                "args": {
+                  "approved": true
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "travel_concierge",
+        "user_id": "eval_user_kyoto"
+      }
+    },
+    {
+      "eval_id": "lisbon_family_trip_planning",
+      "conversation": [
+        {
+          "invocation_id": "inv_lisbon_01",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plan a 3-night Lisbon trip for 2 from JFK under $2,800."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "APPROVED BUDGET LEDGER for Lisbon within $2800.00 limit."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "transfer_to_agent",
+                "args": {
+                  "agent_name": "trip_planning_pipeline"
+                }
+              },
+              {
+                "name": "search_flights",
+                "args": {
+                  "destination": "lisbon",
+                  "origin": "JFK"
+                }
+              },
+              {
+                "name": "search_hotels",
+                "args": {
+                  "destination": "lisbon"
+                }
+              },
+              {
+                "name": "search_activities",
+                "args": {
+                  "destination": "lisbon"
+                }
+              },
+              {
+                "name": "calculate_trip_budget",
+                "args": {
+                  "destination": "lisbon",
+                  "nights": 3,
+                  "travelers": 2
+                }
+              },
+              {
+                "name": "validate_and_finalize_budget",
+                "args": {
+                  "approved": true
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "travel_concierge",
+        "user_id": "eval_user_lisbon"
+      }
+    },
+    {
+      "eval_id": "save_traveler_preference_memory",
+      "conversation": [
+        {
+          "invocation_id": "inv_pref_01",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Remember that my home airport is SFO."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "I have saved your travel preference to your persistent traveler profile."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "save_traveler_preference",
+                "args": {
+                  "preference_key": "home_airport",
+                  "preference_value": "SFO"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "travel_concierge",
+        "user_id": "eval_user_pref"
+      }
+    },
+    {
+      "eval_id": "currency_conversion_query",
+      "conversation": [
+        {
+          "invocation_id": "inv_fx_01",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Convert 500 EUR to USD for my travel budget."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "500 EUR converts to $540.0 USD."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "convert_currency",
+                "args": {
+                  "amount": 500.0,
+                  "from_currency": "EUR",
+                  "to_currency": "USD"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "travel_concierge",
+        "user_id": "eval_user_fx"
+      }
+    },
+    {
+      "eval_id": "supported_destinations_discovery",
+      "conversation": [
+        {
+          "invocation_id": "inv_dest_01",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Which synthetic destinations are supported right now?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Currently supported synthetic destinations are Banff, Kyoto, Lisbon, and Singapore."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "list_supported_destinations",
+                "args": {}
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "travel_concierge",
+        "user_id": "eval_user_dest"
+      }
+    }
+  ]
+}

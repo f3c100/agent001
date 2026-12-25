@@ -1,0 +1,524 @@
+{
+  "metadata": {
+    "dataset_type": "synthetic_toy_data",
+    "version": "1.0.0",
+    "disclaimer": "All airlines, hotels, attractions, prices, and schedules are 100% fictional synthetic data created for agent demo and automated testing."
+  },
+  "exchange_rates_to_usd": {
+    "USD": 1.0,
+    "EUR": 1.08,
+    "JPY": 0.0067,
+    "GBP": 1.27,
+    "SGD": 0.74
+  },
+  "destinations": {
+    "kyoto": {
+      "city": "Kyoto",
+      "country": "Japan",
+      "region": "East Asia",
+      "local_currency": "JPY",
+      "best_seasons": ["spring", "autumn"],
+      "avg_daily_food_usd": {
+        "budget": 32,
+        "midrange": 68,
+        "luxury": 165
+      },
+      "avg_daily_local_transit_usd": 14,
+      "travel_advisories": [
+        "Popular temples get crowded after 09:30; early morning visits are recommended.",
+        "Synthetic IC transit card covers local buses and rail lines."
+      ],
+      "flights": [
+        {
+          "flight_id": "SYN-KY-101",
+          "airline": "Pacific Horizon Air",
+          "origin": "SFO",
+          "destination": "KIX",
+          "roundtrip_usd": 780,
+          "stops": 1,
+          "duration_hours": 14.5,
+          "cabin": "economy",
+          "refundable": false
+        },
+        {
+          "flight_id": "SYN-KY-102",
+          "airline": "Sakura Wing Lines",
+          "origin": "SFO",
+          "destination": "KIX",
+          "roundtrip_usd": 940,
+          "stops": 0,
+          "duration_hours": 11.2,
+          "cabin": "economy",
+          "refundable": true
+        },
+        {
+          "flight_id": "SYN-KY-201",
+          "airline": "Pacific Horizon Air",
+          "origin": "LAX",
+          "destination": "KIX",
+          "roundtrip_usd": 720,
+          "stops": 1,
+          "duration_hours": 13.8,
+          "cabin": "economy",
+          "refundable": false
+        },
+        {
+          "flight_id": "SYN-KY-301",
+          "airline": "Atlantic-Asia Express",
+          "origin": "JFK",
+          "destination": "KIX",
+          "roundtrip_usd": 1020,
+          "stops": 1,
+          "duration_hours": 16.5,
+          "cabin": "economy",
+          "refundable": true
+        }
+      ],
+      "hotels": [
+        {
+          "hotel_id": "HTL-KY-01",
+          "name": "Kamo River Capsule & Pod Inn",
+          "tier": "budget",
+          "nightly_usd": 78,
+          "rating": 4.3,
+          "neighborhood": "Downtown Kawaramachi",
+          "amenities": ["wifi", "transit_access", "laundry"],
+          "kid_friendly": false
+        },
+        {
+          "hotel_id": "HTL-KY-02",
+          "name": "Gion Maple Boutique Ryokan",
+          "tier": "midrange",
+          "nightly_usd": 155,
+          "rating": 4.7,
+          "neighborhood": "Higashiyama",
+          "amenities": ["wifi", "breakfast", "onsen_bath", "transit_access"],
+          "kid_friendly": true
+        },
+        {
+          "hotel_id": "HTL-KY-03",
+          "name": "Arashiyama Bamboo Sanctuary Suites",
+          "tier": "luxury",
+          "nightly_usd": 360,
+          "rating": 4.9,
+          "neighborhood": "Arashiyama",
+          "amenities": ["wifi", "breakfast", "private_onsen", "concierge", "garden_view"],
+          "kid_friendly": true
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "ACT-KY-01",
+          "name": "Fushimi Red Gate Dawn Walk",
+          "category": "culture",
+          "cost_usd": 0,
+          "duration_hours": 2.5,
+          "tags": ["outdoors", "photography", "free", "culture"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-KY-02",
+          "name": "Uji Matcha Whisking Workshop",
+          "category": "food",
+          "cost_usd": 42,
+          "duration_hours": 2.0,
+          "tags": ["food", "indoor", "culture", "vegetarian_friendly"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-KY-03",
+          "name": "Arashiyama River Boat & Bamboo Grove",
+          "category": "nature",
+          "cost_usd": 35,
+          "duration_hours": 3.5,
+          "tags": ["nature", "outdoors", "scenic"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-KY-04",
+          "name": "Nishiki Synthetic Market Tasting Tour",
+          "category": "food",
+          "cost_usd": 58,
+          "duration_hours": 2.5,
+          "tags": ["food", "local_cuisine", "walking"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-KY-05",
+          "name": "Philosopher's Path & Silver Pavilion",
+          "category": "culture",
+          "cost_usd": 8,
+          "duration_hours": 3.0,
+          "tags": ["culture", "walking", "scenic", "budget"],
+          "kid_friendly": true
+        }
+      ]
+    },
+    "lisbon": {
+      "city": "Lisbon",
+      "country": "Portugal",
+      "region": "Europe",
+      "local_currency": "EUR",
+      "best_seasons": ["spring", "autumn", "summer"],
+      "avg_daily_food_usd": {
+        "budget": 30,
+        "midrange": 62,
+        "luxury": 150
+      },
+      "avg_daily_local_transit_usd": 11,
+      "travel_advisories": [
+        "Steep cobblestone hills; comfortable walking shoes strongly advised.",
+        "Synthetic 24h Viva Transit Pass includes vintage trams and metro."
+      ],
+      "flights": [
+        {
+          "flight_id": "SYN-LI-101",
+          "airline": "Iberian Breeze Airways",
+          "origin": "JFK",
+          "destination": "LIS",
+          "roundtrip_usd": 560,
+          "stops": 0,
+          "duration_hours": 7.1,
+          "cabin": "economy",
+          "refundable": false
+        },
+        {
+          "flight_id": "SYN-LI-102",
+          "airline": "Atlantic Crest Air",
+          "origin": "JFK",
+          "destination": "LIS",
+          "roundtrip_usd": 690,
+          "stops": 0,
+          "duration_hours": 7.0,
+          "cabin": "economy",
+          "refundable": true
+        },
+        {
+          "flight_id": "SYN-LI-201",
+          "airline": "EuroConnect Air",
+          "origin": "SFO",
+          "destination": "LIS",
+          "roundtrip_usd": 790,
+          "stops": 1,
+          "duration_hours": 13.5,
+          "cabin": "economy",
+          "refundable": false
+        }
+      ],
+      "hotels": [
+        {
+          "hotel_id": "HTL-LI-01",
+          "name": "Alfama Tile Hostel & Lofts",
+          "tier": "budget",
+          "nightly_usd": 68,
+          "rating": 4.4,
+          "neighborhood": "Alfama",
+          "amenities": ["wifi", "rooftop", "shared_kitchen"],
+          "kid_friendly": false
+        },
+        {
+          "hotel_id": "HTL-LI-02",
+          "name": "Chiado Sunlit Courtyard Hotel",
+          "tier": "midrange",
+          "nightly_usd": 142,
+          "rating": 4.6,
+          "neighborhood": "Chiado",
+          "amenities": ["wifi", "breakfast", "transit_access", "ac"],
+          "kid_friendly": true
+        },
+        {
+          "hotel_id": "HTL-LI-03",
+          "name": "Tagus Riverfront Heritage Palace",
+          "tier": "luxury",
+          "nightly_usd": 310,
+          "rating": 4.8,
+          "neighborhood": "Baixa",
+          "amenities": ["wifi", "breakfast", "spa", "river_view", "concierge"],
+          "kid_friendly": true
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "ACT-LI-01",
+          "name": "Alfama Tram & Viewpoint Walking Loop",
+          "category": "culture",
+          "cost_usd": 12,
+          "duration_hours": 3.0,
+          "tags": ["culture", "walking", "scenic", "budget"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-LI-02",
+          "name": "Sintra Fairytale Palaces Day Trip",
+          "category": "nature",
+          "cost_usd": 48,
+          "duration_hours": 6.0,
+          "tags": ["culture", "nature", "scenic", "day_trip"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-LI-03",
+          "name": "Pastel de Nata Baking Class",
+          "category": "food",
+          "cost_usd": 45,
+          "duration_hours": 2.0,
+          "tags": ["food", "indoor", "vegetarian_friendly"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-LI-04",
+          "name": "Tagus Sunset Sailboat Cruise",
+          "category": "leisure",
+          "cost_usd": 52,
+          "duration_hours": 2.0,
+          "tags": ["outdoors", "scenic", "leisure"],
+          "kid_friendly": true
+        }
+      ]
+    },
+    "singapore": {
+      "city": "Singapore",
+      "country": "Singapore",
+      "region": "Southeast Asia",
+      "local_currency": "SGD",
+      "best_seasons": ["winter", "spring", "summer", "autumn"],
+      "avg_daily_food_usd": {
+        "budget": 24,
+        "midrange": 58,
+        "luxury": 160
+      },
+      "avg_daily_local_transit_usd": 10,
+      "travel_advisories": [
+        "Tropical afternoon showers are common; mix indoor gardens/museums with outdoor walks.",
+        "Hawker centers offer Michelin-style synthetic street dishes under $10."
+      ],
+      "flights": [
+        {
+          "flight_id": "SYN-SG-101",
+          "airline": "Equatorial Sky Lines",
+          "origin": "SFO",
+          "destination": "SIN",
+          "roundtrip_usd": 840,
+          "stops": 0,
+          "duration_hours": 16.5,
+          "cabin": "economy",
+          "refundable": true
+        },
+        {
+          "flight_id": "SYN-SG-102",
+          "airline": "Pacific Hopper Air",
+          "origin": "SFO",
+          "destination": "SIN",
+          "roundtrip_usd": 695,
+          "stops": 1,
+          "duration_hours": 19.2,
+          "cabin": "economy",
+          "refundable": false
+        },
+        {
+          "flight_id": "SYN-SG-201",
+          "airline": "Silk Horizon Air",
+          "origin": "LAX",
+          "destination": "SIN",
+          "roundtrip_usd": 740,
+          "stops": 1,
+          "duration_hours": 18.8,
+          "cabin": "economy",
+          "refundable": false
+        }
+      ],
+      "hotels": [
+        {
+          "hotel_id": "HTL-SG-01",
+          "name": "Bugis Compact Pod Studio",
+          "tier": "budget",
+          "nightly_usd": 85,
+          "rating": 4.2,
+          "neighborhood": "Bugis",
+          "amenities": ["wifi", "ac", "mrt_access"],
+          "kid_friendly": false
+        },
+        {
+          "hotel_id": "HTL-SG-02",
+          "name": "Clarke Quay Riverside Loft Hotel",
+          "tier": "midrange",
+          "nightly_usd": 168,
+          "rating": 4.6,
+          "neighborhood": "Clarke Quay",
+          "amenities": ["wifi", "pool", "breakfast", "mrt_access"],
+          "kid_friendly": true
+        },
+        {
+          "hotel_id": "HTL-SG-03",
+          "name": "Marina Bay Skygarden Suites",
+          "tier": "luxury",
+          "nightly_usd": 395,
+          "rating": 4.9,
+          "neighborhood": "Marina Bay",
+          "amenities": ["wifi", "infinity_pool", "breakfast", "concierge", "skyline_view"],
+          "kid_friendly": true
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "ACT-SG-01",
+          "name": "Cloud Canopy Conservatory & Supertree Show",
+          "category": "nature",
+          "cost_usd": 28,
+          "duration_hours": 3.5,
+          "tags": ["nature", "indoor", "scenic", "photography"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-SG-02",
+          "name": "Maxwell & Chinatown Hawker Food Crawl",
+          "category": "food",
+          "cost_usd": 22,
+          "duration_hours": 2.5,
+          "tags": ["food", "budget", "local_cuisine", "vegetarian_friendly"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-SG-03",
+          "name": "ArtScience Interactive Dome",
+          "category": "culture",
+          "cost_usd": 25,
+          "duration_hours": 2.0,
+          "tags": ["culture", "indoor", "rainy_day"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-SG-04",
+          "name": "Sentosa Coastal Kayak & Beach Walk",
+          "category": "leisure",
+          "cost_usd": 40,
+          "duration_hours": 3.0,
+          "tags": ["outdoors", "nature", "leisure"],
+          "kid_friendly": true
+        }
+      ]
+    },
+    "banff": {
+      "city": "Banff",
+      "country": "Canada",
+      "region": "North America",
+      "local_currency": "USD",
+      "best_seasons": ["summer", "winter"],
+      "avg_daily_food_usd": {
+        "budget": 38,
+        "midrange": 75,
+        "luxury": 170
+      },
+      "avg_daily_local_transit_usd": 18,
+      "travel_advisories": [
+        "Park shuttle reservations are required for peak alpine lake viewpoints.",
+        "Layer clothing even in summer due to rapid mountain temperature shifts."
+      ],
+      "flights": [
+        {
+          "flight_id": "SYN-BF-101",
+          "airline": "Northern Pine Air",
+          "origin": "SFO",
+          "destination": "YYC",
+          "roundtrip_usd": 340,
+          "stops": 0,
+          "duration_hours": 2.9,
+          "cabin": "economy",
+          "refundable": false
+        },
+        {
+          "flight_id": "SYN-BF-102",
+          "airline": "Rockies Direct",
+          "origin": "LAX",
+          "destination": "YYC",
+          "roundtrip_usd": 365,
+          "stops": 0,
+          "duration_hours": 3.2,
+          "cabin": "economy",
+          "refundable": true
+        },
+        {
+          "flight_id": "SYN-BF-103",
+          "airline": "Maple Crest Air",
+          "origin": "JFK",
+          "destination": "YYC",
+          "roundtrip_usd": 450,
+          "stops": 1,
+          "duration_hours": 6.4,
+          "cabin": "economy",
+          "refundable": true
+        }
+      ],
+      "hotels": [
+        {
+          "hotel_id": "HTL-BF-01",
+          "name": "Bow Valley Alpine Cabin Lodge",
+          "tier": "budget",
+          "nightly_usd": 115,
+          "rating": 4.4,
+          "neighborhood": "Canmore Gateway",
+          "amenities": ["wifi", "parking", "kitchenette"],
+          "kid_friendly": true
+        },
+        {
+          "hotel_id": "HTL-BF-02",
+          "name": "Emerald Ridge Mountain Hotel",
+          "tier": "midrange",
+          "nightly_usd": 195,
+          "rating": 4.7,
+          "neighborhood": "Banff Avenue",
+          "amenities": ["wifi", "hot_tub", "breakfast", "shuttle"],
+          "kid_friendly": true
+        },
+        {
+          "hotel_id": "HTL-BF-03",
+          "name": "Glacier Peak Grand Chateau",
+          "tier": "luxury",
+          "nightly_usd": 420,
+          "rating": 4.9,
+          "neighborhood": "Lakefront Reserve",
+          "amenities": ["wifi", "spa", "fine_dining", "lake_view", "concierge"],
+          "kid_friendly": true
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "ACT-BF-01",
+          "name": "Turquoise Lake Sunrise Shuttle & Hike",
+          "category": "nature",
+          "cost_usd": 16,
+          "duration_hours": 4.0,
+          "tags": ["nature", "outdoors", "hiking", "scenic"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-BF-02",
+          "name": "Sulphur Ridge Gondola Panorama",
+          "category": "leisure",
+          "cost_usd": 55,
+          "duration_hours": 2.5,
+          "tags": ["scenic", "photography", "outdoors"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-BF-03",
+          "name": "Alpine Mineral Hot Springs Soak",
+          "category": "leisure",
+          "cost_usd": 18,
+          "duration_hours": 2.0,
+          "tags": ["leisure", "budget", "relaxation"],
+          "kid_friendly": true
+        },
+        {
+          "activity_id": "ACT-BF-04",
+          "name": "Emerald River Guided Canoe Paddle",
+          "category": "nature",
+          "cost_usd": 64,
+          "duration_hours": 2.5,
+          "tags": ["nature", "outdoors", "water"],
+          "kid_friendly": true
+        }
+      ]
+    }
+  }
+}
