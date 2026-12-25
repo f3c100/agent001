@@ -35,7 +35,7 @@ def resolve_destination(
     for key, info in destinations.items():
         city = str(info.get("city", "")).lower()
         country = str(info.get("country", "")).lower()
-        if normalized == city or normalized in city or normalized == country:
+        if normalized in city or normalized == country:
             return key, info
 
     return None
